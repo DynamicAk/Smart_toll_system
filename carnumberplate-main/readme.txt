@@ -1,15 +1,5 @@
-
-
-#this project is based on the YOLO(you only look once) ML model 
-
-pip install opencv-python
-pip install ultralytics
-pip install cvzone
-
-#only work with python 3.8 version
-#used thonny py ide for changing the version 3.8
-pip install labelimg
-
-
-#using tesseract
-C:\Program Files\Tesseract-OCR 
+Historical plate detection experiment. See root README for the optional runner.
+The bundled train and validation image folders overlap completely. Do not use
+these splits for evaluation; audit and rebuild them by video/vehicle.
+The original training config and notebook are historical, not validated recipes.
+Only load trusted model weights. OCR output requires human review.

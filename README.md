@@ -1,74 +1,96 @@
-# Smart Toll Management System
+# Smart Toll System | Computer Vision and Intelligent Transportation
 
-## Problem I wanted to solve
+**Abhishek Kumar — academic research and engineering prototype**
 
-Even with FASTag, toll plazas can face long queues, payment verification issues and limited visibility into traffic congestion. I wanted to explore how GPS-based tolling, computer vision and machine learning could help automate vehicle identification and improve toll management.
+> Can vehicle identification, location-based charging and traffic analytics make toll collection more reliable and transparent?
 
-## About the project
+This repository brings together my NIT Kurukshetra research internship prototype and our later academic paper, *AI-Based Smart Toll Management Using YOLOv8 License Plate Detection*. It is a research portfolio, not an operational toll collection or FASTag integration.
 
-I started working on this problem during my research internship at NIT Kurukshetra. The initial prototype combines a GPS distance calculator, a web-based toll interface and automatic number plate recognition using YOLOv8.
+## Start here
 
-I have also included our later academic research on AI-based smart toll management, combining license plate detection, OCR, simulated FASTag transactions and lane-wise congestion prediction. The later research is documented in the paper and is separate from the original executable prototype.
+| Explore | Purpose |
+|---|---|
+| [Interactive browser demo](ts/home.html) | Explain GPS distance, illustrative pricing and simulated payment without credentials |
+| [Python reference implementation](toll.py) | Testable distance, pricing and SQLite wallet transactions |
+| [Research summary](RESEARCH.md) | Methodology, reported results, evidence gaps and interview explanation |
+| [Original academic paper](major_project_paper.pdf) | Full research document |
+| [Internship report](internship%20report.pdf) | Original internship work |
+| [Training notebook](carnumberplate-main/yolov8_object_detection_on_custom_dataset.ipynb) | Historical model development |
+| [Original presentation](internship%20presentation.pptx) | Internship presentation |
 
-## Key features
+## Problem and approach
 
-- GPS distance calculation using the Haversine formula and a Google Maps embed.
-- Number plate detection from video using YOLOv8.
-- Plate text extraction using Tesseract OCR, duplicate filtering and timestamp logging.
-- Web pages for toll services, rates and GPS distance calculation.
-- PHP and SQL components for the original toll-system prototype.
+Toll collection needs reliable vehicle identification, accurate charging and visibility into traffic. I explored GPS and computer vision as complementary approaches: GPS estimates distance, ANPR identifies a vehicle, and a transaction layer applies a tariff to a simulated wallet. The subsequent paper extends this idea with OCR evaluation, category-based FASTag simulation and lane congestion forecasting.
 
-## Research extension
+```mermaid
+flowchart LR
+    A[Video frames] --> B[YOLOv8 plate detection]
+    B --> C[Crop and OCR]
+    C --> D[Format validation and human review]
+    E[GPS coordinates] --> F[Haversine distance]
+    F --> G[Illustrative tariff]
+    D -. verified identity .-> H[Simulated transaction]
+    G --> H
+    H --> I[Wallet and audit record]
+    I -. research extension .-> J[Lane analytics]
+```
 
-In our later work, we evaluated YOLOv8n and YOLOv8s, explored EasyOCR for plate recognition, simulated FASTag wallet transactions using SQLite, and studied lane-wise congestion prediction using Random Forest and synthetic ANPR logs. The paper describes a unified Streamlit dashboard.
+The camera script emits OCR candidates only; it does not automatically debit wallets. The browser and Python demos use synthetic accounts and separate state. The research forecasting pipeline is documented in the paper, not supplied as a runnable model here.
 
-The paper reports a YOLOv8n mAP@50 of 0.9757 and congestion classification accuracy of 86.45% on synthetic data. These are reported research results, not verified production performance.
+## Run in minutes
 
-## Technology stack
-
-| Component | Technology |
-| --- | --- |
-| Computer vision | Python, YOLOv8, OpenCV, cvzone |
-| Original OCR | Tesseract, pytesseract |
-| Web prototype | HTML, CSS, JavaScript, PHP, SQL |
-| GPS | Google Maps embed, Haversine formula |
-| Later research | EasyOCR, SQLite, Random Forest, Streamlit |
-
-## Project structure
-
-- `carnumberplate-main/` — detection scripts, trained weights, sample videos, logs and training notebook.
-- `carnumberplate-main/main1.py` — video-based plate detection and OCR.
-- `ts/` — toll web interface and PHP/SQL components.
-- `ts/GPS_Distance.html` — GPS distance calculator.
-- `ts/tollsystem.sql` — database script.
-- `images/` — project images.
-- `paper_latex.tex` — later research paper source.
-- [Internship report](internship%20report.pdf) — internship documentation.
-- [Major project paper](major_project_paper.pdf) — later research documentation.
-
-## How to run locally
+Install Python 3.10+; the core demo needs no packages, API key, database server or internet.
 
 ```bash
 git clone https://github.com/DynamicAk/Smart_toll_system.git
 cd Smart_toll_system
+python toll.py demo
+python -m unittest discover -s tests -v
+python toll.py audit-data
+python -m http.server 8000
 ```
 
-### Number plate detection
+Visit http://localhost:8000/ts/home.html for the browser demo. The Python demo uses an in-memory SQLite database and starts fresh each run. All fees are illustrative, not official toll rates.
 
-The original notes recommend Python 3.8. Use an isolated environment with compatible dependency versions.
+### Optional plate detection
+
+Install Tesseract OCR on the operating system (ensure it is on PATH), then install the optional Python dependencies:
 
 ```bash
-cd carnumberplate-main
-pip install opencv-python ultralytics cvzone pandas numpy pytesseract
-python main1.py
+python -m pip install -r requirements.txt
+python carnumberplate-main/main1.py --no-display
 ```
 
-Install Tesseract separately and update its executable path in `main1.py` for your system. Run from the detection directory so the script can find the included model and video. Press Esc to close the video window.
+Use `--video PATH`, `--weights PATH`, `--output PATH`, `--stride 3` or `--tesseract PATH` as needed. Only run trusted model weights and authorized footage. The included model is a historical artifact, not independently verified as either model in the later paper. The CSV contains candidate readings and should remain local.
 
-### Web prototype
+## Research results (as reported in the paper)
 
-Open `ts/GPS_Distance.html` in a browser to explore the distance calculator. For the PHP pages, configure a local PHP and MySQL environment, import `ts/tollsystem.sql`, and review the database configuration before running the application.
+| Metric | YOLOv8n | YOLOv8s |
+|---|---:|---:|
+| Precision | 96.70% | 96.98% |
+| Recall | 100.00% | 99.69% |
+| mAP@50 | 97.57% | 97.53% |
+| mAP@50–95 | 84.88% | 85.22% |
 
-## Current scope
+EasyOCR: 47.9% exact plate accuracy and 85.96% character accuracy on 119 images, according to the results table. Random Forest: 86.45% congestion classification accuracy on synthetic logs. These are paper-reported numbers, not results reproduced by this repository refresh. The original abstract and OCR results table disagree on detection rate. See [research notes](RESEARCH.md).
 
-This is an academic and research prototype, not a live toll payment system. The GPS calculation estimates distance between points rather than actual road distance. The later research uses simulated transactions and synthetic congestion data. I have kept the original implementation and research documents together for reference.
+## Simple repository structure
+
+```text
+Smart_toll_system/
+├── README.md             # Project entry point
+├── RESEARCH.md           # Paper-style explanation and limitations
+├── toll.py               # GPS, tariff and wallet reference implementation
+├── requirements.txt      # Optional computer vision dependencies
+├── tests/                # Standard-library regression tests
+├── ts/                   # Browser demonstration and historical web assets
+├── carnumberplate-main/  # ANPR, notebook, historical dataset and model
+├── images/               # Historical illustrations
+└── research documents    # Original PDF, LaTeX, slides and archive at root
+```
+
+Original large research assets remain in place to preserve links. The historical PHP write endpoints are disabled and the old registration/database view replaced by a synthetic demonstration; old versions remain in Git history. The bundled historical dataset has identical training and validation trees, so it cannot establish independent generalization. Do not train or report validation performance on those splits as-is.
+
+## Safety and scope
+
+No bank details, real money, payment credentials, live gate control or external OCR service are needed. Haversine measures straight-line distance, not actual route distance. OCR may misread plates; a verified identity and independently measured route are necessary for any real billing. Original binary assets and history have not been privacy-audited; obtain permissions before reuse. Rotate any previously exposed credentials and review the Git history before public deployment.
