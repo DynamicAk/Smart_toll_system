@@ -1,86 +1,86 @@
+"""Optional historical YOLO/Tesseract inference; outputs candidates, never bills."""
+import argparse
+import csv
+import sys
+from datetime import datetime, timezone
+from pathlib import Path
 
-import cv2
-import pandas as pd
-from ultralytics import YOLO
-import cvzone
-import numpy as np
-import pytesseract
-from datetime import datetime
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent))
+from toll import normalize_plate
 
-pytesseract.pytesseract.tesseract_cmd = r'C:\Program Files\Tesseract-OCR\tesseract.exe'
 
-model = YOLO('best.pt')
+def run(args):
+    import cv2
+    import pytesseract
+    from ultralytics import YOLO
 
-def RGB(event, x, y, flags, param):
-    if event == cv2.EVENT_MOUSEMOVE:
-        point = [x, y]
-        print(point)
+    if args.tesseract:
+        pytesseract.pytesseract.tesseract_cmd = args.tesseract
+    pytesseract.get_tesseract_version()
+    if not args.video.is_file() or not args.weights.is_file():
+        raise FileNotFoundError("Supply an existing video and trusted weights")
+    model = YOLO(str(args.weights))
+    cap = cv2.VideoCapture(str(args.video))
+    if not cap.isOpened():
+        cap.release()
+        raise RuntimeError("Unable to open video")
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    seen = set()
+    frame_id = 0
+    try:
+        with args.output.open("x", newline="", encoding="utf-8") as stream:
+            writer = csv.writer(stream)
+            writer.writerow(["plate_candidate", "frame", "observed_at_utc", "status"])
+            while True:
+                ok, frame = cap.read()
+                if not ok:
+                    break
+                frame_id += 1
+                if (frame_id - 1) % args.stride:
+                    continue
+                h, w = frame.shape[:2]
+                for box in model.predict(frame, conf=args.confidence, verbose=False)[0].boxes:
+                    x1, y1, x2, y2 = map(int, box.xyxy[0].tolist())
+                    x1, x2 = max(0, x1), min(w, x2)
+                    y1, y2 = max(0, y1), min(h, y2)
+                    if x2 <= x1 or y2 <= y1:
+                        continue
+                    gray = cv2.cvtColor(frame[y1:y2, x1:x2], cv2.COLOR_BGR2GRAY)
+                    gray = cv2.bilateralFilter(gray, 10, 20, 20)
+                    raw = pytesseract.image_to_string(gray, config="--psm 7 -c tessedit_char_whitelist=ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789")
+                    plate = normalize_plate(raw)
+                    if plate and plate not in seen:
+                        seen.add(plate)
+                        writer.writerow([plate, frame_id, datetime.now(timezone.utc).isoformat(), "REVIEW_REQUIRED"])
+                        stream.flush()
+                    if not args.no_display:
+                        cv2.rectangle(frame, (x1, y1), (x2, y2), (0, 200, 0), 2)
+                if not args.no_display:
+                    cv2.imshow("ANPR candidates", frame)
+                    if cv2.waitKey(1) & 0xFF == 27:
+                        break
+    finally:
+        cap.release()
+        if not args.no_display:
+            cv2.destroyAllWindows()
+    print(f"Recorded {len(seen)} unique candidates; review required. Output: {args.output}")
 
-cv2.namedWindow('RGB')
-cv2.setMouseCallback('RGB', RGB)
 
-cap = cv2.VideoCapture('mycarplate.mp4')
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--video", type=Path, default=HERE / "mycarplate.mp4")
+    parser.add_argument("--weights", type=Path, default=HERE / "best.pt")
+    parser.add_argument("--output", type=Path, default=Path("anpr_candidates.csv"))
+    parser.add_argument("--stride", type=int, default=3)
+    parser.add_argument("--confidence", type=float, default=0.5)
+    parser.add_argument("--tesseract")
+    parser.add_argument("--no-display", action="store_true")
+    args = parser.parse_args()
+    if args.stride < 1 or not 0 < args.confidence <= 1:
+        parser.error("stride must be positive; confidence must be in (0,1]")
+    run(args)
 
-my_file = open("coco1.txt", "r")
-data = my_file.read()
-class_list = data.split("\n") 
 
-area = [(27, 417), (16, 456), (1015, 451), (992, 417)]
-
-count = 0
-list1 = []
-processed_numbers = set()
-
-# Open file for writing car plate data
-with open("car_plate_data.txt", "a") as file:
-    file.write("NumberPlate\tDate\tTime\n")  # Writing column headers
-
-while True:    
-    ret, frame = cap.read()
-    count += 1
-    if count % 3 != 0:
-        continue
-    if not ret:
-       break
-   
-    frame = cv2.resize(frame, (1020, 500))
-    results = model.predict(frame)
-    a = results[0].boxes.data
-    px = pd.DataFrame(a).astype("float")
-   
-    for index, row in px.iterrows():
-        x1 = int(row[0])
-        y1 = int(row[1])
-        x2 = int(row[2])
-        y2 = int(row[3])
-        
-        d = int(row[5])
-        c = class_list[d]
-        cx = int(x1 + x2) // 2
-        cy = int(y1 + y2) // 2
-        result = cv2.pointPolygonTest(np.array(area, np.int32), ((cx, cy)), False)
-        if result >= 0:
-           crop = frame[y1:y2, x1:x2]
-           gray = cv2.cvtColor(crop, cv2.COLOR_BGR2GRAY)
-           gray = cv2.bilateralFilter(gray, 10, 20, 20)
-
-           text = pytesseract.image_to_string(gray).strip()
-           text = text.replace('(', '').replace(')', '').replace(',', '').replace(']','')
-           if text not in processed_numbers:
-              processed_numbers.add(text) 
-              list1.append(text)
-              current_datetime = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-              with open("car_plate_data.txt", "a") as file:
-                   file.write(f"{text}\t{current_datetime}\n")
-                   cv2.rectangle(frame, (x1, y1), (x2, y2), (0, 255, 0), 1)
-                   cv2.imshow('crop', crop)
-
-      
-    cv2.polylines(frame, [np.array(area, np.int32)], True, (255, 0, 0), 2)
-    cv2.imshow("RGB", frame)
-    if cv2.waitKey(1) & 0xFF == 27:
-        break
-
-cap.release()    
-cv2.destroyAllWindows()
- 
+if __name__ == "__main__":
+    main()

@@ -1,109 +1,14 @@
-<!DOCTYPE html>
-<html lang="en">
-
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Toll System</title>
-    <link rel="stylesheet" href="style.css">
-</head>
-
-<body>
-
-<!--Header(start)-->
-<table id="header" width="100%">
-    <tr>
-      <td>
-        <table cellpadding="10" width="90%" align="center">
-          <tr>
-            <td><!-- Placeholder for logo --></td>
-            <td><font face="Comic Sans MS" size="6"><b>Toll System</b></font></td>
-            <td width="15%"></td>
-            <td><a href="home.html"><font face="Verdana" size="5" style="color: white;">Home</font></a></td><td>|</td>
-            <td><a href="about.html"><font face="Verdana" size="5">About</font></a></td><td>|</td>
-            <td><a href="tollrates.html"><font face="Verdana" size="5">Toll Rates</font></a></td><td>|</td>
-            <td><a href="services.php"><font face="Verdana" size="5" style="color: rgb(0, 0, 0);">Services</font></a></td>
-          </tr>
-        </table>
-      </td>
-    </tr>
-  </table>
-  <!--Header(end)-->
-
-<!-- heading 2 -->
-<div id="home" style="text-align: center; padding: 20px; width: 100%; margin: auto;">
-    <div style="display: flex; justify-content: flex-start; align-items: center; flex-direction: column;">
-        <h3>
-            <font face="Times New Roman" size="6" color="#ffffff">Welcome to GPS Toll System &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font>
-        </h3>
-    </div>
-</div>
-
-
-<!--   Register form start -->
-    <h1 style="text-align: center; width: 90%;">Register Here!</h1>
-    <hr>
-    <article>
-        <form action="save.php" method="post">
-            
-<!--             name attribute add for save.php can detect it -->
-            <table border="0" cellpadding="5" cellspacing="5" width="700px" align="center">
-                <tr>
-                    <td><label for="username">Username:</label></td>
-                    <td><input type="text" name='name' id="username" placeholder="Enter your username" required /></td>
-                </tr>
-                <tr>
-                    <td><label for="email">Email ID:</label></td>
-                    <td><input type="email" name="email" id="email_id" placeholder="Enter your email ID" required /></td>
-                </tr>
-                <tr>
-                    <td><label for="phone">Phone number:</label></td>
-                    <td><input type="text" name="phone" id="phone_no" placeholder="Enter your contact number" pattern="+[0-9]{12}" required /></td>
-                </tr>
-                <tr>
-                    <td><label for="carnumber">Car Number Plate:</label></td>
-                    <td><input type="text" name="car_number" id="car_number" placeholder="Enter car number plate" required /></td>
-                </tr>
-                <tr>
-                    <td><label for="accountNo ">Account Number:</label></td>
-                    <td><input type="text" name="accountNo" id="account_number" placeholder="Enter account number" required /></td>
-                </tr>
-                <tr>
-                    <td><label for="amount">Wallet Amount (in ₹) :</label></td>
-                    <td><input type="text"  name="amount" id="amount" placeholder="Enter wallet amount" required /></td>
-                </tr>
-                <tr>
-                    <td><label for="country"   >Country:</label></td>
-                    <td>
-                        <select id="country" name="country" placeholder="Select your country">
-                            <option value="India">India</option>
-                            <option value="USA">USA</option>
-                            <option value="Russia">Russia</option>
-
-                        </select>
-                    </td>
-                </tr>
-                <tr>
-                    <td><label id="lang" >Languages Known:</label></td>
-                    <td>
-                        <input type="checkbox" name="lang[]" id="english" value="English" checked="checked" /><label for="english">English</label>
-                        <input type="checkbox" name="lang[]" id="hindi" value="Hindi" /><label for="hindi">Hindi</label>
-                    </td>
-                </tr>
-
-                <td>
-                     &nbsp;
-                    </td>
-                <tr>
-                    <td align="center"><input type="submit" value=" Register " style="font-size: 20px; background-color: #b913ec; color: white;" /></td>
-
-                    <td align="left"><input type="reset" value=" Reset "  style="font-size: 18px; background-color: #ec1351; color: rgb(0, 0, 0);" /></td>
-                </tr>
-            </table>
-        </form>
-    </article>
-<!-- Register form ends -->
-
-</body>
-
-</html>
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Smart Toll | Research Demo</title><style>
+:root{color-scheme:dark;font-family:system-ui,sans-serif;background:#101827;color:#e5edf7}*{box-sizing:border-box}body{max-width:960px;margin:auto;padding:24px}header{border-bottom:1px solid #334155;padding-bottom:22px}small,.muted{color:#a9bbd1}h1{font-size:clamp(2rem,5vw,3rem);margin:10px 0}h2{font-size:1.25rem}a{color:#84cfff}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:16px;margin:24px 0}section{background:#192538;border:1px solid #334155;border-radius:14px;padding:20px}label{display:block;margin:12px 0 4px}input,select,button{font:inherit;width:100%;border:1px solid #506784;border-radius:8px;padding:10px;background:#101827;color:inherit}button{background:#91d4ff;color:#102039;font-weight:700;cursor:pointer;margin-top:15px}output{display:block;margin-top:15px;white-space:pre-line;overflow-wrap:anywhere}.metric{font-size:1.2rem;font-weight:700}footer{border-top:1px solid #334155;padding-top:16px}button.secondary{background:transparent;color:#e5edf7}
+</style></head><body><header><small>ACADEMIC RESEARCH / OFFLINE SIMULATION</small><h1>Smart Toll System</h1><p>GPS distance estimation · Computer vision · Simulated wallet decisions</p><p class="muted">Abhishek Kumar · No real payments, personal details or API keys.</p></header><main>
+<section><h2>01 / Estimate a distance</h2><form id="gps"><label for="start">Start latitude, longitude</label><input id="start" value="28.60, 77.20" required><label for="end">End latitude, longitude</label><input id="end" value="28.80, 77.20" required><label for="rate">Illustrative rate (₹/km)</label><input id="rate" type="number" value="3" min="0" max="1000000" step="0.01" required><button>Calculate estimate</button></form><output id="estimate" aria-live="polite"></output><p class="muted">Great-circle distance, not actual road distance or an official tariff.</p></section>
+<section><h2>02 / Simulate a payment</h2><form id="payment"><label for="account">Synthetic account</label><select id="account"><option value="A">DEMO-A — starts at ₹850</option><option value="B">DEMO-B — starts at ₹50</option><option value="X">Unknown account</option></select><label for="event">Unique trip ID</label><input id="event" value="trip-1" maxlength="80" required><label for="fare">Simulated toll (₹)</label><input id="fare" type="number" value="80" min="0" max="1000000" step="0.01" required><button>Process simulated trip</button><button type="button" class="secondary" id="reset">Reset demo</button></form><output id="decision" aria-live="polite"></output><p class="muted">Retry the same trip ID to see duplicate protection. State is in memory, not shared with Python.</p></section>
+<section><h2>03 / Research workflow</h2><p>Video → YOLOv8 plate crop → OCR candidate → review → verified synthetic account → transaction log.</p><p>GPS and ANPR are complementary. A camera candidate must never automatically authorize a payment.</p><p><a href="../RESEARCH.md">Research methodology</a> · <a href="../major_project_paper.pdf">Original paper</a> · <a href="../README.md">Repository guide</a></p></section></main><footer class="muted">Demonstration only. A real toll system requires verified routes, identity, security and regulated payment integration.</footer><script>
+const $=id=>document.getElementById(id);
+const money=n=>n===null?'—':'₹'+(n/100).toFixed(2);
+function coords(value){const parts=value.split(',').map(s=>s.trim());if(parts.length!==2||parts.some(s=>!s))throw Error('Enter exactly two coordinates.');const [lat,lon]=parts.map(Number);if(!Number.isFinite(lat)||!Number.isFinite(lon)||Math.abs(lat)>90||Math.abs(lon)>180)throw Error('Coordinates out of range.');return [lat,lon].map(n=>n*Math.PI/180)}
+$('gps').addEventListener('submit',e=>{e.preventDefault();try{const [a,b]=coords($('start').value),[c,d]=coords($('end').value),rate=Number($('rate').value);if(!Number.isFinite(rate)||rate<0||rate>1000000)throw Error('Invalid tariff.');const h=Math.sin((c-a)/2)**2+Math.cos(a)*Math.cos(c)*Math.sin((d-b)/2)**2;const km=12742*Math.asin(Math.sqrt(Math.max(0,Math.min(1,h))));$('estimate').textContent=km.toFixed(3)+' km estimated\nIllustrative fare: ₹'+(km*rate).toFixed(2)}catch(error){$('estimate').textContent=error.message}});
+let balances,events;function reset(){balances=new Map([['A',85000],['B',5000]]);events=new Map();$('decision').textContent='Ready. DEMO-A: ₹850 · DEMO-B: ₹50'}reset();$('reset').addEventListener('click',reset);
+$('payment').addEventListener('submit',e=>{e.preventDefault();const account=$('account').value,id=$('event').value.trim(),value=$('fare').value; if(!id||!/^\d+(\.\d{1,2})?$/.test(value)||Number(value)>1000000){$('decision').textContent='Enter a trip ID and valid fare.';return}const [whole,frac='']=value.split('.'),fare=Number(whole)*100+Number(frac.padEnd(2,'0'));let r=events.get(id),retry=!!r;if(r&&(r.account!==account||r.fare!==fare)){$('decision').textContent='Trip ID already used with different details.';return}if(!r){const before=balances.get(account)??null,status=before===null?'UNKNOWN ACCOUNT':before<fare?'INSUFFICIENT BALANCE':'APPROVED',after=status==='APPROVED'?before-fare:before;if(status==='APPROVED')balances.set(account,after);r={account,fare,before,after,status};events.set(id,r)}$('decision').textContent=(retry?'REPLAY — no additional debit\n':'')+r.status+'\nBefore: '+money(r.before)+' · After: '+money(r.after)+'\nVirtual gate: '+(r.status==='APPROVED'?'OPEN':'CLOSED')});
+</script></body></html>
